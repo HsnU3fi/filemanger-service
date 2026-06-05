@@ -1,0 +1,101 @@
+swagger: '2.0'
+info:
+  title: file_manager_service API
+  description: API documentation for file_manager service
+  version: "3.0.0"
+host: file-manager-dev.docker.raad
+schemes:
+  - http
+  - https
+basePath: /v3
+produces:
+  - application/json
+paths:
+  /upload/images:
+    post:
+      summary: uploads image file with multipart form data
+      description: ""
+      consumes:
+        - multipart/form-data
+      parameters:
+        - name: Authorization
+          in: header
+          description: securityDefinitions, security jwt token
+          type: string
+          required: true
+        - in: formData
+          name: image
+          required: true
+          type: file
+          description: The file to upload
+      responses:
+        201:
+          description: uploading file successfully
+          schema:
+            $ref: '#/definitions/UploadImages'
+  /upload/files:
+    post:
+      summary: uploads file with multipart form data
+      description: ""
+      consumes:
+        - multipart/form-data
+      parameters:
+        - name: Authorization
+          in: header
+          description: securityDefinitions, security jwt token
+          type: string
+          required: true
+        - in: formData
+          name: image
+          required: true
+          type: file
+          description: The file to upload
+      responses:
+        201:
+          description: uploaded successfully
+          schema:
+            $ref: '#/definitions/UploadImages'
+  /upload/docs:
+    post:
+      summary: uploads documentations file with multipart form data
+      description: ""
+      parameters:
+        - name: Authorization
+          in: header
+          description: securityDefinitions, security jwt token
+          type: string
+          required: true
+        - in: formData
+          name: image
+          required: true
+          type: file
+          description: The file to upload
+      responses:
+        201:
+          description: uploading file successfully
+          schema:
+            $ref: '#/definitions/UploadImages'
+
+  /docs/<a1>/<a2>/<a3>/<a4>/<a5>:
+    get:
+      summary: get file
+      description: ""
+      responses:
+        200:
+          description: download file
+
+  /files/<a1>/<a2>/<a3>/<a4>/<a5>:
+    get:
+      summary: get file
+      description: ""
+      responses:
+        200:
+          description: download file
+
+
+definitions:
+  UploadImages:
+    properties:
+      url:
+        type: string
+        description: url of image file

@@ -1,0 +1,56 @@
+variables:
+    SERVICE_UNIQUE_NAME: 'filemanager'
+    SERVICE_NAME: 'filemanager-service'
+stages:
+    - build
+    - test
+    - deploy
+
+
+development:
+    stage: build
+    script:
+        - ssh -t deploy@192.168.41.50 "deploy.sh git@git.raad.cloud:cloud/$SERVICE_NAME.git $SERVICE_NAME"
+    only:
+        - develop
+    environment: development
+
+test:
+    stage: test
+    script:
+        - ssh -t deploy@192.168.41.50 "cd /docker/$SERVICE_NAME && docker exec filemanagerservice_uwsgi_1 make test"
+    only:
+        - develop
+    environment: test
+
+rc:
+    stage: deploy
+    variables:
+      BRANCH_NAME: 'rc'
+      NAMESPACE: 'rc'
+    script:
+        - docker build -t registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID .
+        - docker tag registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID registry.kube.ps/cloud/$SERVICE_NAME:$CI_BUILD_REF_NAME
+        - docker push registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID
+        - docker push registry.kube.ps/cloud/$SERVICE_NAME:$CI_BUILD_REF_NAME
+        - kubectl set image deployment/$SERVICE_UNIQUE_NAME-$NAMESPACE uwsgi=registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID -n $NAMESPACE
+
+    only:
+        - rc
+    environment: rc
+
+production:
+    stage: deploy
+    variables:
+      BRANCH_NAME: 'master'
+      NAMESPACE: 'pro'
+    script:
+        - docker build -t registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID .
+        - docker tag registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID registry.kube.ps/cloud/$SERVICE_NAME:$CI_BUILD_REF_NAME
+        - docker push registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID
+        - docker push registry.kube.ps/cloud/$SERVICE_NAME:$CI_BUILD_REF_NAME
+        - kubectl set image deployment/$SERVICE_UNIQUE_NAME-$NAMESPACE uwsgi=registry.kube.ps/cloud/$SERVICE_NAME:$CI_PIPELINE_ID -n $NAMESPACE
+    only:
+        - master
+    when: manual
+    environment: production

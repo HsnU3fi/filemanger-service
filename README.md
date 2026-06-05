@@ -1,0 +1,1 @@
+RUN apk add build-base python-dev py-pip jpeg-dev zlib-dev in order to install pillow

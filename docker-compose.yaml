@@ -1,0 +1,8 @@
+version: '2'
+services:
+ uwsgi:
+   build: .
+   restart: always
+   ports:
+    - 31101:9000
+   command: ["uwsgi", "--callable", "app", "--processes=4", "--protocol=http"]
